@@ -1,34 +1,16 @@
 server:
-   port: 50002
-   servlet:
-      context-path: /simple-service
+  port: ${PORT:50002}
+  servlet:
+    context-path: /simple-service
+
 spring:
-   application:
-      name: simple-service
+  application:
+    name: simple-service
+
 eureka:
-   instance:
-      preferIpAddress: true
-                    
----
-
-spring:
-   profiles:
-      active: dev
-eureka:
-   client:
-      serviceUrl:
-         defaultZone: http://localhost:50000/eureka                          
----
-
-spring:
-   profiles: uat
-             
----
-
-spring:
-   profiles: sit
-
----
-
-spring:
-   profiles: prod
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.uuid}
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:50000/eureka}

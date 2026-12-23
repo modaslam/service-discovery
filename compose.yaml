@@ -1,0 +1,32 @@
+services:
+  registry:
+    build:
+      context: .
+      args:
+        MODULE: service-registry
+    ports:
+      - "50000:50000"
+
+  gateway:
+    build:
+      context: .
+      args:
+        MODULE: service-gateway
+    environment:
+      EUREKA_URL: http://registry:50000/eureka
+    ports:
+      - "50001:50001"
+    depends_on:
+      - registry
+
+  simple-service:
+    build:
+      context: .
+      args:
+        MODULE: simple-service
+    environment:
+      EUREKA_URL: http://registry:50000/eureka
+    deploy:
+      replicas: 2
+    depends_on:
+      - registry
