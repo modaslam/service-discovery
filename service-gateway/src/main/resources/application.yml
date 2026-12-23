@@ -1,44 +1,27 @@
 server:
-   port: 50001
+  port: 50001
+
 spring:
-   application:
-      name: service-gateway
-   cloud:
-      gateway:
-         routes:
-            - id: simpleservice
-              uri: lb://SIMPLE-SERVICE
+  application:
+    name: service-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: simple-service
+              # lb:// looks the name up in Eureka and picks one of its instances
+              uri: lb://simple-service
               predicates:
-              - Path=/api/simple-service/**
+                - Path=/api/simple-service/**
               filters:
-              - RewritePath=/api/simple-service(?<segment>.*), /simple-service/$\{segment}
+                - StripPrefix=1
+
 eureka:
-   instance:
-      preferIpAddress: true   
-                
----
-
-spring:
-   profiles:
-      active: dev
-eureka:
-   client:
-      serviceUrl:
-         defaultZone: http://localhost:50000/eureka                           
----
-
-spring:
-   profiles: uat
-eureka:
-   client:
-      serviceUrl:
-         defaultZone: http://ip-address1:50000/eureka/,http://ip-address2:50000/eureka/              
----
-
-spring:
-   profiles: sit
-
----
-
-spring:
-   profiles: prod
+  instance:
+    prefer-ip-address: true
+  client:
+    # The default is 30 seconds, which is a long wait in a demo
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:50000/eureka}
